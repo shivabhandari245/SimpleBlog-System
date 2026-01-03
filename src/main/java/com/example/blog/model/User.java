@@ -9,6 +9,7 @@ import lombok.Setter;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import java.util.List;
+import jakarta.persistence.CascadeType;
 
 @Entity
 @Setter

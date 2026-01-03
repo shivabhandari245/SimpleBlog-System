@@ -1,36 +1,33 @@
 package com.example.blog.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import com.example.blog.model.User;
+import com.example.blog.model.UserInfoDetail;
+import com.example.blog.repo.UserRepo;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import com.example.blog.repo.UserRepo;
-import com.example.blog.model.User;
-
 @Service
-public class UserService {
+public class UserService implements UserDetailsService {
 
-    @Autowired
+    private final UserRepo userRepo;
+    private final PasswordEncoder passwordEncoder;
 
-    private UserRepo userRepo;
+    
+    public UserService(UserRepo userRepo, PasswordEncoder passwordEncoder) {
+        this.userRepo = userRepo;
+        this.passwordEncoder = passwordEncoder;
+    }
 
-    @Autowired
-
-    private PasswordEncoder passwordEncoder;
-
-
-    public  User  userregister(String username , String password ){
-        User user = new User();
-         user.setUsername(username);
-        user.setPassword(passwordEncoder.encode(password));
+    public User registerUser(User user) {
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
         user.setRole("USER");
- 
         return userRepo.save(user);
     }
 
-
-
-     public User validateUser(String username, String password) {
+    public User validateUser(String username, String password) {
         User user = userRepo.findByUsername(username);
         if (user != null && passwordEncoder.matches(password, user.getPassword())) {
             return user;
@@ -38,4 +35,12 @@ public class UserService {
         return null;
     }
 
+    @Override
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        User user = userRepo.findByUsername(username);
+        if (user == null) {
+            throw new UsernameNotFoundException("User not found: " + username);
+        }
+        return new UserInfoDetail(user);
+    }
 }

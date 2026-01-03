@@ -15,8 +15,8 @@ public class PostService {
 @Autowired
 
 private PostRepo postRepo;
-
-public Post createpost( User user){
+//create post
+public Post createPost( User user){
    Post post =  new Post();
    post.setUser(user);
     return postRepo.save(post);
