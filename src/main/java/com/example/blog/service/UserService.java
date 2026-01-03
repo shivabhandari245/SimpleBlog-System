@@ -3,6 +3,8 @@ package com.example.blog.service;
 import com.example.blog.model.User;
 import com.example.blog.model.UserInfoDetail;
 import com.example.blog.repo.UserRepo;
+
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -23,7 +25,7 @@ public class UserService implements UserDetailsService {
 
     public User registerUser(User user) {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
-        user.setRole("USER");
+       user.setRole("ROLE_USER");
         return userRepo.save(user);
     }
 
@@ -43,4 +45,18 @@ public class UserService implements UserDetailsService {
         }
         return new UserInfoDetail(user);
     }
+
+
+    public User getCurrentUser() {
+    Object principal = SecurityContextHolder
+            .getContext()
+            .getAuthentication()
+            .getPrincipal();
+
+    if (principal instanceof UserInfoDetail) {
+        return ((UserInfoDetail) principal).getUser();
+    }
+    return null;
+}
+
 }

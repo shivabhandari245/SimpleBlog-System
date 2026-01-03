@@ -12,43 +12,49 @@ import java.util.List;
 @Service
 public class PostService {
 
-@Autowired
+    @Autowired
+    private PostRepo postRepo;
 
-private PostRepo postRepo;
-//create post
-public Post createPost( User user){
-   Post post =  new Post();
-   post.setUser(user);
-    return postRepo.save(post);
-}
+    // Create a post
+    public Post createPost(Post post, User user) {
+        post.setUser(user);
+        return postRepo.save(post);
+    }
 
-//list kun chai user le gareko xa vanerw
+    // Get posts by user
+    public List<Post> getPostByUser(User user) {
+        return postRepo.findByUser(user);
+    }
 
-public List<Post> getPostByUser(User user){
+    // Get all posts
+    public List<Post> getAllPost() {
+        return postRepo.findAll();
+    }
 
-    return postRepo.findByUser(user);
-
-}
-
-//deletepost
-   public void deletePost(Long id, User user, boolean isAdmin) {
+    // Delete post
+    public void deletePost(Long id, User user) {
         Post post = postRepo.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Post not found: " + id));
-        if (!isAdmin && !post.getUser().getId().equals(user.getId())) {
-            throw new RuntimeException("Not allowed");
+
+        if (!post.getUser().getId().equals(user.getId())) {
+            throw new RuntimeException("You are not allowed to delete this post");
         }
+
         postRepo.delete(post);
     }
 
+    // Update post
+    public Post updatePost(Long id, Post updatedPost, User user) {
+        Post existingPost = postRepo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Post not found: " + id));
 
+        if (!existingPost.getUser().getId().equals(user.getId())) {
+            throw new RuntimeException("You are not allowed to update this post");
+        }
 
-public List<Post> getAllPost() {
-    return postRepo.findAll();
+        existingPost.setTitle(updatedPost.getTitle());
+        existingPost.setContent(updatedPost.getContent());
+
+        return postRepo.save(existingPost);
+    }
 }
-
-}
-
-
-
-
-
