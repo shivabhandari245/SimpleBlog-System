@@ -4,6 +4,8 @@ import com.example.blog.exception.ResourceNotFoundException;
 import com.example.blog.model.Post;
 import com.example.blog.model.User;
 import com.example.blog.repo.PostRepo;
+import com.example.blog.repo.UserRepo;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -15,6 +17,9 @@ public class PostService {
     @Autowired
     private PostRepo postRepo;
 
+
+    @Autowired
+    private UserRepo userRepo;
     // Create a post
     public Post createPost(Post post, User user) {
         post.setUser(user);
@@ -22,11 +27,14 @@ public class PostService {
     }
 
     // Get posts by user
-    public List<Post> getPostByUser(User user) {
+    public List<Post> getPostByUser(Long userId) {
+
+        User user = userRepo.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found with id: " + userId));
+
         return postRepo.findByUser(user);
     }
 
-    // Get all posts
     public List<Post> getAllPost() {
         return postRepo.findAll();
     }
@@ -58,3 +66,4 @@ public class PostService {
         return postRepo.save(existingPost);
     }
 }
+

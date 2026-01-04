@@ -12,6 +12,7 @@ import com.example.blog.service.PostService;
 import com.example.blog.service.UserService;
 
 import jakarta.validation.Valid;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/auth/post")
@@ -64,4 +65,30 @@ public class PostController {
 
         return ResponseEntity.ok(new ApiResponse(true, "Post updated successfully", updated));
     }
+
+
+
+@GetMapping("/users/{userId}/post")
+public ResponseEntity<ApiResponse> getPostByUser(@PathVariable Long userId) {
+
+    List<Post> posts = postService.getPostByUser(userId);
+
+    return ResponseEntity.ok(
+        new ApiResponse(true, "All posts by user are shown", posts)
+    );
+}
+
+@GetMapping("/users/post")
+public ResponseEntity<ApiResponse> getAllPost() {
+
+    List<Post> allPosts = postService.getAllPost();
+
+    return ResponseEntity.ok(
+        new ApiResponse(true, "All posts are shown", allPosts)
+    );
+}
+
+
+
+
 }
